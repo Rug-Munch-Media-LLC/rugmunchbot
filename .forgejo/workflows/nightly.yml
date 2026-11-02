@@ -23,7 +23,7 @@ jobs:
       # Full node image: includes git. The slim image has no git, so
       # checkout@v4 falls back to a REST download (no .git) and every
       # git-based step fails.
-      image: node:22-bookworm
+      image: node:26-bookworm
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -51,7 +51,7 @@ jobs:
     runs-on: docker-x64
     container:
       # node image: checkout@v4 is a node20 action (hadolint image had no node).
-      image: node:22-bookworm-slim
+      image: node:26-bookworm-slim
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Hadolint Dockerfile
@@ -65,7 +65,7 @@ jobs:
     runs-on: docker-x64
     container:
       # node image: checkout@v4 is a node20 action (trivy image had no node).
-      image: node:22-bookworm-slim
+      image: node:26-bookworm-slim
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Trivy scan Dockerfile
@@ -391,7 +391,7 @@ jobs:
     runs-on: docker-x64
     container:
       # node image: checkout@v4 is a node20 action (k6 image had no node).
-      image: node:22-bookworm-slim
+      image: node:26-bookworm-slim
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install k6
