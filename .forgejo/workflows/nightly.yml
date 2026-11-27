@@ -207,7 +207,13 @@ jobs:
         run: |
           source .venv/bin/activate
           python -m pytest tests/ -q --tb=short \
-            -n 4 --dist loadscope \
+            # NO -n WITH --cov (2026-11-27). xdist parallelises test EXECUTION;
+            # coverage instruments the whole interpreter and merges at the end, so it
+            # parallelises nothing. Together each of the 4 workers collates the whole
+            # suite and runs its own coverage process -> 4x collection + 4x merges for
+            # zero wall-clock gain. The fleet's own checker
+            # (check-xdist-coverage.py) flags exactly this shape and its docstring
+            # measured 900s CI runs caused by it. `--cov` alone is ONE tracer.
             --cov=src/rugmunchbot \
             --cov-report=term \
             --cov-report=xml:coverage.xml \
