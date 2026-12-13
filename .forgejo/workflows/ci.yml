@@ -32,10 +32,15 @@ jobs:
   # status for a required context, which blocks the PR forever.
   changes:
     runs-on: docker-x64
+    # No per-job `container.options`. The two fleet trees this job reads are
+    # mounted by the RUNNER, at fixed container paths, for every job
+    # (fleet-infra/forgejo-runner/config.pool.template.yaml, canon 2026-12-11:
+    # "so a PUBLIC repo names a variable, never a host path"). This repo is
+    # PUBLIC, so naming a host path here would publish the operator's
+    # directory layout to every mirror AND trip the methodology gate.
+    # See docs/CI-LITERAL-FIX.md for the before/after and the runner half.
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-      options: >-
-        --volume /srv/work/repos/standards:/workspace/RugMunchMedia/standards:ro
     outputs:
       code: ${{ steps.classify.outputs.code }}
     steps:
@@ -66,11 +71,9 @@ jobs:
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
       # standards: ruff config extends ../standards/templates/ruff-base.toml.
-      # scanner: OSS sibling repo, not on PyPI. Both host paths whitelisted
-      # in the runner config valid_volumes.
-      options: >-
-        --volume /srv/work/repos/standards:/workspace/RugMunchMedia/standards:ro
-        --volume /srv/work/repos/rugmunch-scanner:/opt/rugmunch-scanner:ro
+      # scanner: OSS sibling repo, not on PyPI. BOTH trees are mounted by the
+      # runner (see the `changes` job note above and docs/CI-LITERAL-FIX.md);
+      # this job declares no host paths so a PUBLIC repo stays portable.
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install system deps
@@ -104,9 +107,9 @@ jobs:
     needs: [changes]
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-      # Fleet scanner (OSS sibling; not on PyPI) from the host checkout,
-      # whitelisted in the runner config valid_volumes.
-      options: --volume /srv/work/repos/rugmunch-scanner:/opt/rugmunch-scanner:ro
+      # Fleet scanner (OSS sibling; not on PyPI) is mounted at
+      # /opt/rugmunch-scanner by the RUNNER, not declared here — see
+      # docs/CI-LITERAL-FIX.md.
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
