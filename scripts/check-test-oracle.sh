@@ -14,21 +14,21 @@ STAGED="${1:-}"
 WARN=0
 HITS=""
 while IFS= read -r pattern; do
-    [ -z "$pattern" ] && continue
-    # shellcheck disable=SC2001
-    MATCHED=$(echo "$STAGED" | sed 's/ /\n/g' | grep -E "^$pattern" | head -3 || true)
-    if [ -n "$MATCHED" ]; then
-        if [ "$WARN" -eq 0 ]; then
-            echo "⚠️  AI Test Oracle Policy: staged tests touch critical paths:"
-            WARN=1
-        fi
-        HITS="$HITS$MATCHED"$'\n'
+  [ -z "$pattern" ] && continue
+  # shellcheck disable=SC2001
+  MATCHED=$(echo "$STAGED" | sed 's/ /\n/g' | grep -E "^$pattern" | head -3 || true)
+  if [ -n "$MATCHED" ]; then
+    if [ "$WARN" -eq 0 ]; then
+      echo "⚠️  AI Test Oracle Policy: staged tests touch critical paths:"
+      WARN=1
     fi
+    HITS="$HITS$MATCHED"$'\n'
+  fi
 done <"$CRITICAL_FILE"
 
 if [ "$WARN" -eq 1 ]; then
-    echo "$HITS"
-    cat <<'EOF'
+  echo "$HITS"
+  cat <<'EOF'
    Required per policy:
      1. Independent oracle — different agent/model OR Crucible adversarial pass
      2. Mutation-score delta stated in PR (vs MUTATION_BASELINE.md)
