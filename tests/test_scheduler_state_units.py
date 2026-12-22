@@ -182,7 +182,10 @@ async def test_remember_failure_never_raises():
             raise ConnectionError("redis gone")
 
     redis.pipeline = lambda transaction=False: BoomPipeline()
-    await state.remember("rag_news", "rag:https://x")  # must not raise
+    # Function must not raise when Redis fails - the test is that it completes without exception
+    result = await state.remember("rag_news", "rag:https://x")
+    # Verify the function returned normally (no exception raised)
+    assert result is None
 
 
 # ── last run ────────────────────────────────────────────────────────────────

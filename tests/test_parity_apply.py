@@ -52,6 +52,7 @@ async def test_url_unset_skips_the_call_and_keeps_payload():
     out = await pa.apply_parity(data, ADDR, "solana")
     assert out is data
     _assert_untouched(out, before)
+    assert out["parity_status"] == pa.UNAVAILABLE
 
 
 @respx.mock
@@ -62,6 +63,7 @@ async def test_non_200_is_unavailable(monkeypatch):
     before = set(data)
     out = await pa.apply_parity(data, ADDR, "solana")
     _assert_untouched(out, before)
+    assert out["parity_status"] == pa.UNAVAILABLE
 
 
 @respx.mock
@@ -72,6 +74,7 @@ async def test_non_json_is_unavailable(monkeypatch):
     before = set(data)
     out = await pa.apply_parity(data, ADDR, "solana")
     _assert_untouched(out, before)
+    assert out["parity_status"] == pa.UNAVAILABLE
 
 
 @respx.mock
@@ -84,6 +87,7 @@ async def test_status_not_ok_is_unavailable(monkeypatch):
     before = set(data)
     out = await pa.apply_parity(data, ADDR, "solana")
     _assert_untouched(out, before)
+    assert out["parity_status"] == pa.UNAVAILABLE
 
 
 @respx.mock
@@ -94,6 +98,7 @@ async def test_transport_error_is_unavailable(monkeypatch):
     before = set(data)
     out = await pa.apply_parity(data, ADDR, "solana")
     _assert_untouched(out, before)
+    assert out["parity_status"] == pa.UNAVAILABLE
 
 
 async def test_timeout_returns_within_budget_and_keeps_payload(monkeypatch):
@@ -117,6 +122,7 @@ async def test_timeout_returns_within_budget_and_keeps_payload(monkeypatch):
     # bound measured the scheduler, not the code — a loaded worker blew it.
     assert cancelled.is_set(), "parity leg was not cut off at its budget"
     _assert_untouched(out, before)
+    assert out["parity_status"] == pa.UNAVAILABLE
 
 
 @respx.mock

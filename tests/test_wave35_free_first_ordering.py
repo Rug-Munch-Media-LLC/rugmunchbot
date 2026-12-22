@@ -13,23 +13,25 @@ from rugmunchbot._vendor.scanner_engines.rpc_router import (
 )
 
 
-def _assert_free_first(urls: list[str], label: str) -> None:
-    seen_keyed = False
-    for url in urls:
-        if "${" in url:
-            seen_keyed = True
-        else:
-            msg = f"{label}: free-after-keyed ordering violation: {url}"
-            assert not seen_keyed, msg
-
-
 def test_evm_pools_free_first() -> None:
     for chain, urls in EVM_RPC_ENDPOINTS.items():
-        _assert_free_first(urls, chain)
+        seen_keyed = False
+        for url in urls:
+            if "${" in url:
+                seen_keyed = True
+            else:
+                msg = f"{chain}: free-after-keyed ordering violation: {url}"
+                assert not seen_keyed, msg
 
 
 def test_solana_pool_free_first() -> None:
-    _assert_free_first(SOLANA_RPC_ENDPOINTS, "solana")
+    seen_keyed = False
+    for url in SOLANA_RPC_ENDPOINTS:
+        if "${" in url:
+            seen_keyed = True
+        else:
+            msg = f"solana: free-after-keyed ordering violation: {url}"
+            assert not seen_keyed, msg
 
 
 def test_tier_split_respects_ordering() -> None:

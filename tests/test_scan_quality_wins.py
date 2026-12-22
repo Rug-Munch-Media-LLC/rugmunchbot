@@ -46,10 +46,14 @@ def test_log_section_fallback_formats_line(caplog):
 def test_log_section_fallback_never_raises():
     from rugmunchbot.tools.scanner._section_log import log_section_fallback
 
-    with patch.object(dep.logger, "info", side_effect=RuntimeError("boom")):
-        # wrong logger object — but helper wraps its own; direct call must not raise
-        log_section_fallback("x", "y", "z")
-    # no assertion needed — reaching here means it didn't raise
+    # The function catches all exceptions internally, so it should never raise
+    # even if the underlying logger fails
+    with patch(
+        "rugmunchbot.tools.scanner._section_log.logger.info", side_effect=RuntimeError("boom")
+    ):
+        result = log_section_fallback("x", "y", "z")
+    # Verify the function completes without raising and returns None
+    assert result is None
 
 
 # ── Win 1: TIER-0 indexer legs in enrichment ─────────────────────────

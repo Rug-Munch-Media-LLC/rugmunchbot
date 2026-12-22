@@ -238,4 +238,7 @@ def test_assert_safe_target_allows_public_resolution() -> None:
         return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 0))]
 
     _setattr(socket, "getaddrinfo", public)
-    _assert_safe_target("https://example.com/hook")  # must not raise
+    # Should not raise when given a public IP
+    result = _assert_safe_target("https://example.com/hook")
+    # Function returns None on success
+    assert result is None

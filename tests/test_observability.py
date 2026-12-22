@@ -12,49 +12,51 @@ from rugmunchbot.observability import (
 
 
 class TestWebhookDeliveryRecording:
-    """Tests for record_webhook_delivery."""
+    """Tests for record_webhook_delivery - verify no exceptions and return value."""
 
     def test_record_successful_delivery(self):
-        record_webhook_delivery(success=True, attempts=1, latency_ms=50.0)
-        # Should not raise
+        # Record delivery - should not raise and returns None
+        result = record_webhook_delivery(success=True, attempts=1, latency_ms=50.0)
+        assert result is None
 
     def test_record_failed_delivery(self):
-        record_webhook_delivery(success=False, attempts=3, latency_ms=100.0)
-        # Should not raise
+        result = record_webhook_delivery(success=False, attempts=3, latency_ms=100.0)
+        assert result is None
 
     def test_record_delivery_with_high_attempts(self):
-        record_webhook_delivery(success=False, attempts=10, latency_ms=500.0)
-        # Should not raise, attempts capped at 5
+        result = record_webhook_delivery(success=False, attempts=10, latency_ms=500.0)
+        # Attempts should be capped at 5 internally
+        assert result is None
 
 
 class TestRagIndexRecording:
-    """Tests for record_rag_index."""
+    """Tests for record_rag_index - verify no exceptions and return value."""
 
     def test_record_successful_index(self):
-        record_rag_index(success=True, source="scan_v1", latency_ms=25.0)
-        # Should not raise
+        result = record_rag_index(success=True, source="scan_v1", latency_ms=25.0)
+        assert result is None
 
     def test_record_failed_index(self):
-        record_rag_index(success=False, source="news", latency_ms=100.0)
-        # Should not raise
+        result = record_rag_index(success=False, source="news", latency_ms=100.0)
+        assert result is None
 
     def test_record_index_various_sources(self):
         for source in ["scan_v1", "scan_v2", "sentinel", "news", "deepscan"]:
-            record_rag_index(success=True, source=source, latency_ms=50.0)
-        # Should not raise
+            result = record_rag_index(success=True, source=source, latency_ms=50.0)
+            assert result is None
 
 
 class TestExistingObservability:
-    """Tests for existing observability functions."""
+    """Tests for existing observability functions - verify no exceptions and return value."""
 
     def test_record_webhook_event(self):
-        record_webhook_event("price_change")
-        # Should not raise
+        result = record_webhook_event("price_change")
+        assert result is None
 
     def test_record_job(self):
-        record_job("test_job")
-        # Should not raise
+        result = record_job("test_job")
+        assert result is None
 
     def test_record_error(self):
-        record_error("test_error", "Something went wrong")
-        # Should not raise
+        result = record_error("test_error", "Something went wrong")
+        assert result is None

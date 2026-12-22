@@ -170,4 +170,8 @@ async def test_docs_cross_links_mcp() -> None:
 async def test_handler_without_message_is_safe() -> None:
     from rugmunchbot.handlers._site import cmd_dashboard
 
-    await cmd_dashboard(SimpleNamespace(effective_message=None), SimpleNamespace(args=[]))
+    # Should not raise when effective_message is None
+    # The function returns early without calling reply_text
+    result = await cmd_dashboard(SimpleNamespace(effective_message=None), SimpleNamespace(args=[]))
+    # Verify the function completed without exception and returned None
+    assert result is None
