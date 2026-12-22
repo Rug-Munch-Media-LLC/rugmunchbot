@@ -55,9 +55,9 @@ def test_resolve_service_url_local(monkeypatch):
     monkeypatch.delenv("QDRANT_URL", raising=False)
     assert (
         resolve_service_url(
-            "QDRANT_URL", docker="http://rmi-qdrant:6333", local="http://localhost:6333"
+            "QDRANT_URL", docker="http://rmi-qdrant:6333", local="http://localhost:6334"
         )
-        == "http://localhost:6333"
+        == "http://localhost:6334"
     )
 
 
