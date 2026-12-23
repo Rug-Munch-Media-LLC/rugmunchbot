@@ -17,9 +17,9 @@ decrease-only).
 
 from __future__ import annotations
 
-import asyncio
 from types import SimpleNamespace
 
+import pytest
 from telegram import MessageEntity
 
 from rugmunchbot.formatters._vcard import TELEGRAM_LIMIT, format_verdict_card
@@ -126,16 +126,31 @@ class TestGroupSuppression:
         update.effective_chat = SimpleNamespace(type="private")
         assert _is_bot_addressed(update, update.message, "RugMunchBot") is True
 
-    def test_handler_returns_before_any_db_work(self) -> None:
+    @pytest.mark.asyncio
+    async def test_handler_returns_before_any_db_work(self) -> None:
         from rugmunchbot.handlers.chat_ai._routing import _handler
 
+        # Track if run_db was called
+        db_called = {"value": False}
         original = _handler.run_db
-        _handler.run_db = lambda *a, **k: (_ for _ in ()).throw(AssertionError("db touched"))
+
+        async def tracking_run_db(*a, **k):
+            db_called["value"] = True
+            return await original(*a, **k)
+
+        _handler.run_db = tracking_run_db
         try:
             update = _group_update(SOL)
-            asyncio.run(_handler.ai_chat_handler(update, SimpleNamespace(args=[], bot=None)))
+            # This should return early without calling run_db because
+            # the bot is not @mentioned in a group
+            await _handler.ai_chat_handler(update, SimpleNamespace(args=[], bot=None))
         finally:
             _handler.run_db = original
+
+        # Verify run_db was NOT called - the handler returned early
+        assert db_called["value"] is False, (
+            "DB was touched - handler did not return early for unmentioned group message"
+        )
 
 
 class TestCardRules:
@@ -201,7 +216,8 @@ class TestPruning:
 class TestRefresh:
     """Rule 9: one message — Refresh edits it, never sends another."""
 
-    def test_refresh_edits_same_message(self) -> None:
+    @pytest.mark.asyncio
+    async def test_refresh_edits_same_message(self) -> None:
         from rugmunchbot.handlers.callback import _vcard
 
         class FakeQuery:
@@ -225,8 +241,8 @@ class TestRefresh:
         _vcard.load_scan = fake_load
         _vcard.is_owner = lambda uid: True
         try:
-            handled = asyncio.run(
-                _vcard.handle(SimpleNamespace(), SimpleNamespace(), query, f"vcard_refresh_{SOL}")
+            handled = await _vcard.handle(
+                SimpleNamespace(), SimpleNamespace(), query, f"vcard_refresh_{SOL}"
             )
         finally:
             _vcard.load_scan, _vcard.is_owner = original_load, original_owner

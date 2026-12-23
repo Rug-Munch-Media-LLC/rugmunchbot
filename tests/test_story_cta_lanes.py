@@ -43,48 +43,58 @@ def _assert_cta(post: str, section: str) -> None:
 
 
 def test_news_digest_carries_cta() -> None:
-    _assert_cta(format_news_post([ITEM]), "/news")
+    post = format_news_post([ITEM])
+    _assert_cta(post, "/news")
+    assert "/news" in post
 
 
 def test_news_breaking_carries_cta() -> None:
-    _assert_cta(format_breaking_post(ITEM), "/news")
+    post = format_breaking_post(ITEM)
+    _assert_cta(post, "/news")
+    assert "/news" in post
 
 
 def test_news_feature_carries_cta() -> None:
-    _assert_cta(format_feature_post(ITEM), "/news")
+    post = format_feature_post(ITEM)
+    _assert_cta(post, "/news")
+    assert "/news" in post
 
 
 def test_news_hybrid_carries_cta() -> None:
-    _assert_cta(format_hybrid_post([ITEM]), "/news")
+    post = format_hybrid_post([ITEM])
+    _assert_cta(post, "/news")
+    assert "/news" in post
 
 
 def test_news_themed_carries_cta() -> None:
-    _assert_cta(format_themed_post([ITEM], theme="DeFi"), "/news")
+    post = format_themed_post([ITEM], theme="DeFi")
+    _assert_cta(post, "/news")
+    assert "/news" in post
 
 
 def test_scam_callout_carries_cta() -> None:
-    _assert_cta(format_scam_alert(SCAM), "/scam-school")
+    post = format_scam_alert(SCAM)
+    _assert_cta(post, "/scam-school")
+    assert "/scam-school" in post
 
 
 def test_smart_money_compose_carries_cta() -> None:
-    _assert_cta(
-        compose(
-            headline="h",
-            evidence=["e"],
-            source="s",
-            updated=None,
-            risk="r",
-            lane="smart_money",
-        ),
-        "/market-intel",
+    post = compose(
+        headline="h",
+        evidence=["e"],
+        source="s",
+        updated=None,
+        risk="r",
+        lane="smart_money",
     )
+    _assert_cta(post, "/market-intel")
+    assert "/market-intel" in post
 
 
 def test_whales_compose_carries_cta() -> None:
-    _assert_cta(
-        compose(headline="h", evidence=["e"], source="s", updated=None, risk="r", lane="whales"),
-        "/market-intel",
-    )
+    post = compose(headline="h", evidence=["e"], source="s", updated=None, risk="r", lane="whales")
+    _assert_cta(post, "/market-intel")
+    assert "/market-intel" in post
 
 
 def test_predictions_compose_uses_real_slug() -> None:

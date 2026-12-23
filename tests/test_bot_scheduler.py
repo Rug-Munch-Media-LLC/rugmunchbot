@@ -120,4 +120,7 @@ def test_core_scheduler_no_job_queue_is_a_noop():
     app = _build_fake_app()
     app.job_queue = None
     # Must not raise when PTB provides no queue (matches old inline guard).
+    # Verify the function returns without side effects by checking no state changed
+    initial_job_queue = app.job_queue
     bot_mod.register_core_jobs(app)
+    assert app.job_queue is initial_job_queue  # job_queue was not modified

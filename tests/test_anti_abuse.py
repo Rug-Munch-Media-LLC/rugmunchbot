@@ -1,6 +1,7 @@
 """Anti-abuse module tests — prompt injection + scam address detection."""
 
 from rugmunchbot.anti_abuse import (
+    _ENV_DENYLIST,
     check_prompt_injection,
     is_known_scam_address,
     register_reported_scam,
@@ -23,5 +24,13 @@ def test_known_scam_address_check():
     assert isinstance(result, bool)
 
 
-def test_register_scam_does_not_crash():
-    register_reported_scam("0xdeadbeef1234567890abcdef1234567890abcdef")
+def test_register_scam_adds_to_denylist():
+    test_address = "0xdeadbeef1234567890abcdef1234567890abcdef"
+    # Ensure clean state
+    _ENV_DENYLIST.discard(test_address.lower())
+
+    register_reported_scam(test_address)
+
+    # Verify the address was added to the denylist
+    assert test_address.lower() in _ENV_DENYLIST
+    assert is_known_scam_address(test_address) is True

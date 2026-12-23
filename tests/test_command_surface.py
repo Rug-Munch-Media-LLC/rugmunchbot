@@ -39,7 +39,7 @@ FIXTURE_POSTS = [
         "ts": "2026-10-22T14:05:00Z",
         "kind": "exploit",
         "source": "",
-        "text": "<b>Exploit: $JUP router drained 1.2M</b>\nApproval phishing drained 1.2M.",
+        "text": "<b>Exploit: \\$JUP router drained 1.2M</b>\nApproval phishing drained 1.2M.",
     },
     {
         "slug": "post-2",
@@ -126,7 +126,9 @@ def test_guard_passes_on_real_wiring(registered):
     app = Application.builder().token("123456:TEST-TOKEN").build()
     _register_all_handlers(app)
     register_surface_commands(app)
-    assert_menu_coverage(app)  # must not raise
+    # assert_menu_coverage returns None on success, raises MenuDriftError on failure
+    result = assert_menu_coverage(app)
+    assert result is None
 
 
 # ── 3. help/more text parity ─────────────────────────────────────────────
@@ -158,7 +160,7 @@ def test_desk_renders_source_timestamp_and_read_more(store):
     assert "https://t.me/cryptorugmuncher/901" in text, "source link missing"
     assert "rugmunch.io/story/post-2" in text, "Read-more deep link missing"
     # The headline must not be pasted into the excerpt slot twice.
-    assert text.count("Exploit: $JUP router drained 1.2M") == 1
+    assert text.count(r"Exploit: \$JUP router drained 1.2M") == 1
 
 
 def test_desk_degrades_on_missing_store(tmp_path):

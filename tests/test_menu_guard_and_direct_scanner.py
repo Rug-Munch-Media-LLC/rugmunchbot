@@ -98,7 +98,9 @@ def test_admin_menu_commands_are_registered():
 def test_assert_menu_coverage_passes_on_real_wiring():
     """The real app wiring has zero drift (advertised ⊆ registered, ≤ 20)."""
     app = _build_real_app()
-    assert_menu_coverage(app)  # must not raise
+    # assert_menu_coverage returns None on success, raises MenuDriftError on failure
+    result = assert_menu_coverage(app)
+    assert result is None
 
 
 def test_assert_menu_coverage_allows_hidden_registered():
@@ -110,7 +112,9 @@ def test_assert_menu_coverage_allows_hidden_registered():
     from rugmunchbot.command_menu import advertised_set
 
     app = _FakeApp(set(advertised_set()) | {"totally_new_command"})
-    assert_menu_coverage(app)  # must not raise
+    # assert_menu_coverage returns None on success
+    result = assert_menu_coverage(app)
+    assert result is None
 
 
 def test_assert_menu_coverage_raises_on_phantom():

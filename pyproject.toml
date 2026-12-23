@@ -46,7 +46,12 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.ruff]
-extend = "../standards/templates/ruff-base.toml"
+# ruff-base.toml is VENDORED, not referenced out-of-repo: CI checks out only this
+# repo (/workspace/RugMunchMedia/rugmunchbot), so `../standards/...` resolved to
+# a path that does not exist and ruff exited 2 before reading a file. Byte-identical
+# to standards/templates/ruff-base.toml (sha256 ce32cc46...). Same fix rmi-meta-mcp
+# and pryscraper carry.
+extend = "ruff-base.toml"
 line-length = 100
 target-version = "py311"
 extend-exclude = [
