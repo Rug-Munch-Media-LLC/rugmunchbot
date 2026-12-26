@@ -60,13 +60,6 @@ jobs:
         run: |
           uv python install ${{ env.PYTHON_VERSION }}
           uv venv --python ${{ env.PYTHON_VERSION }} .venv
-      - name: Cache uv wheels
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt', 'pyproject.toml') }}
-          restore-keys: |
-            uv-${{ runner.os }}-
       - name: Cache testmon map
         # Keyed on branch + sha so every commit gets its own entry while the
         # restore-key still finds the branch's most recent map. A miss is a
