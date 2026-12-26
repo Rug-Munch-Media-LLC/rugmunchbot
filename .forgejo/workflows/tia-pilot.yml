@@ -36,6 +36,7 @@ env:
 
 jobs:
   tia-pilot:
+    timeout-minutes: 10
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
