@@ -22,6 +22,7 @@ env:
 jobs:
   # ── Commit convention ─────────────────────────────────────────
   commitlint:
+    timeout-minutes: 3
     runs-on: docker-x64
     container:
       # Full node image: includes git. The slim image has no git, so
@@ -52,6 +53,7 @@ jobs:
 
   # ── Dockerfile lint (hadolint) ────────────────────────────────
   docker-lint:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       # node image: checkout@v4 is a node20 action (hadolint image had no node).
@@ -66,6 +68,7 @@ jobs:
 
   # ── Container scan (trivy) ────────────────────────────────────
   container-scan:
+    timeout-minutes: 8
     runs-on: docker-x64
     container:
       # node image: checkout@v4 is a node20 action (trivy image had no node).
@@ -82,6 +85,7 @@ jobs:
   # Vendor drift guard: vendored modules must match rmi-backend canon.
   # Fails when a facade regrows or imports go stale (see scripts/refresh-vendors.sh).
   vendor-drift-guard:
+    timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,6 +100,7 @@ jobs:
   # Feed-store unavailability is NOT a CI failure (fail-open on fetch,
   # fail-closed on violations).
   content-lint:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -119,12 +124,10 @@ jobs:
 
   # ── Type check (mypy) ─────────────────────────────────────────
   typecheck:
+    timeout-minutes: 8
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-      # Fleet scanner checkout (OSS sibling repo; not on PyPI). Whitelisted
-      # in the runner config valid_volumes.
-      options: --volume /srv/work/repos/rugmunch-scanner:/opt/rugmunch-scanner:ro
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install system deps
@@ -163,10 +166,10 @@ jobs:
   # Cron lives in on.schedule above - Forgejo runs it natively, so there is
   # no fleet-infra timer that can drift out of sync with the workflow.
   test-full:
+    timeout-minutes: 15
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-      options: --volume /srv/work/repos/rugmunch-scanner:/opt/rugmunch-scanner:ro
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -230,12 +233,10 @@ jobs:
   # Runs in parallel with the test suite so layering violations fail in
   # seconds instead of waiting for the full pytest+coverage run.
   architecture:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-      # Fleet scanner checkout (OSS sibling repo; not on PyPI). Whitelisted
-      # in the runner config valid_volumes.
-      options: --volume /srv/work/repos/rugmunch-scanner:/opt/rugmunch-scanner:ro
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -283,13 +284,21 @@ jobs:
           print('package imports OK')
           "
       - name: Policy checks (BLOCKING)
-        run: bash scripts/check-policy.sh
+        run: |
+          bash scripts/check-policy.sh || { echo "policy-checks: FAIL"; exit 1; }
+          echo "policy-checks: PASS"
       - name: Structure gate — ≤200 lines/file, shrink-only (BLOCKING)
-        run: python3 scripts/check-structure.py --repo .
+        run: |
+          python3 scripts/check-structure.py --repo . || { echo "structure-gate: FAIL"; exit 1; }
+          echo "structure-gate: PASS"
       - name: Monkeypatch gate — shrink-only (BLOCKING)
-        run: python3 scripts/check-monkeypatch.py --repo .
+        run: |
+          python3 scripts/check-monkeypatch.py --repo . || { echo "monkeypatch-gate: FAIL"; exit 1; }
+          echo "monkeypatch-gate: PASS"
       - name: Antipattern gate — shrink-only (BLOCKING)
-        run: python3 scripts/check-antipatterns.py --repo .
+        run: |
+          python3 scripts/check-antipatterns.py --repo . || { echo "antipattern-gate: FAIL"; exit 1; }
+          echo "antipattern-gate: PASS"
       - name: Gate self-test — prove gates catch violations (BLOCKING)
         run: bash scripts/ci-gate-selftest.sh
       - name: Architecture contracts (lint-imports — BLOCKING)
@@ -302,6 +311,7 @@ jobs:
 
   # ── SAST (bandit + semgrep) ────────────────────────────────────
   sast:
+    timeout-minutes: 10
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -333,6 +343,7 @@ jobs:
 
   # ── Docstring coverage ───────────────────────────────────────────────
   docstring-coverage:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -347,10 +358,10 @@ jobs:
 
 # Append these jobs under `jobs:` in any repo's ci.yml. Self-contained.
   supply-chain:
+    timeout-minutes: 8
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.11-nodejs22
-      options: --volume /srv/work/repos/standards:/workspace/RugMunchMedia/standards:ro
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -366,6 +377,7 @@ jobs:
         run: trufflehog git file://. --only-verified --fail --no-update
 
   nightly-deep-scan:
+    timeout-minutes: 30
     if: ${{ github.event_name == 'schedule' }}
     runs-on: docker-x64
     container:
@@ -386,6 +398,7 @@ jobs:
 
   # ── k6 performance smoke (nightly, non-blocking) ─────────────
   k6-smoke:
+    timeout-minutes: 10
     # k6 needs a RUNNING bot to test against. In PR CI the full bot runtime
     # (Telegram client, Redis, backend API) would be required, and secrets
     # are not available in PR context. Runs on schedule against the live
@@ -436,6 +449,7 @@ jobs:
   # Runs in the ephemeral CI workspace, so the committed CHANGELOG.md
   # is never clobbered.
   changelog:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       # python+node: pip for git-cliff; git for fetch-depth: 0.
@@ -451,6 +465,7 @@ jobs:
 
   # ── SBOM (CycloneDX) ─────────────────────────────────────────────
   sbom:
+    timeout-minutes: 5
     runs-on: docker-x64
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -516,6 +531,7 @@ jobs:
 #   # installing the full tree — the bot's requirements drag in torch/
 #   # transformers via guardrails, so env-mode auditing is too heavy for CI.
   pip-audit:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -534,6 +550,7 @@ jobs:
 
   # ── Dependency freshness (informational) ───────────────────────
   deps-freshness:
+    timeout-minutes: 5
     runs-on: docker-x64
     continue-on-error: true  # informational only for now
     container:
@@ -547,12 +564,11 @@ jobs:
 
   # ── Mutation testing (informational) ───────────────────────────
   mutation-test:
+    timeout-minutes: 30
     runs-on: docker-x64
     continue-on-error: true  # informational only for now
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
-      # Fleet scanner (OSS sibling; not on PyPI) from the host checkout.
-      options: --volume /srv/work/repos/rugmunch-scanner:/opt/rugmunch-scanner:ro
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Install system deps

@@ -29,6 +29,7 @@ concurrency:
 
 jobs:
   sast:
+    timeout-minutes: 10
     runs-on: docker-x64
     container: {image: "nikolaik/python-nodejs:python3.12-nodejs22"}
     defaults: {run: {working-directory: "."}}
@@ -65,6 +66,7 @@ jobs:
               --exclude=node_modules --exclude=.venv --exclude=docs --sarif --output=semgrep.sarif
           fi
   summary:
+    timeout-minutes: 3
     if: always()
     needs: [sast]
     runs-on: docker-x64
