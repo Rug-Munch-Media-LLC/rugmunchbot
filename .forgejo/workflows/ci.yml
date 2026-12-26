@@ -31,6 +31,7 @@ jobs:
   # `paths` under on.push only, and a workflow that never fires publishes no
   # status for a required context, which blocks the PR forever.
   changes:
+    timeout-minutes: 3
     runs-on: docker-x64
     # No per-job `container.options`. The two fleet trees this job reads are
     # mounted by the RUNNER, at fixed container paths, for every job
@@ -60,6 +61,7 @@ jobs:
           bash "$script"
 
   lint:
+    timeout-minutes: 5
     needs: [changes]
     # Per-STEP guard, never a job-level `if:`. A job skipped by its own
     # condition reports `skipped`, which branch protection does not count
@@ -103,6 +105,7 @@ jobs:
 
   # ── Tests ─────────────────────────────────────────────────────
   test:
+    timeout-minutes: 10
     runs-on: docker-x64
     needs: [changes]
     container:
@@ -223,6 +226,7 @@ jobs:
 
   # ── Security (gitleaks) ───────────────────────────────────────
   security:
+    timeout-minutes: 5
     runs-on: docker-x64
     container:
       image: nikolaik/python-nodejs:python3.12-nodejs22
@@ -243,6 +247,7 @@ jobs:
         run: gitleaks detect --source . --no-banner --exit-code 1 --verbose
 
   structure-gate:
+    timeout-minutes: 5
     # Anti-god-module + anti-monkeypatch ratchet (baseline:
     # scripts/structure-baseline.json). Shrink freely; growth or NEW
     # offenders fail the build. Regenerate deliberately: --update-baseline.
@@ -255,7 +260,11 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Structure gate
         if: needs.changes.outputs.code != 'false'
-        run: python3 scripts/check-code-structure.py
+        run: |
+          python3 scripts/check-code-structure.py || { echo "structure-gate: FAIL"; exit 1; }
+          echo "structure-gate: PASS"
       - name: Antipattern gate (per-repo ratchet)
         if: needs.changes.outputs.code != 'false'
-        run: python3 scripts/check-antipatterns.py --repo .
+        run: |
+          python3 scripts/check-antipatterns.py --repo . || { echo "antipattern-gate: FAIL"; exit 1; }
+          echo "antipattern-gate: PASS"
