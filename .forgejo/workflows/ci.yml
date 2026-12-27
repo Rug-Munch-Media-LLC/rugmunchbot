@@ -146,14 +146,6 @@ jobs:
         run: |
           uv python install ${{ env.PYTHON_VERSION }}
           uv venv --python ${{ env.PYTHON_VERSION }} .venv
-      - name: Cache uv wheels
-        if: needs.changes.outputs.code != 'false'
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/uv
-          key: uv-${{ runner.os }}-${{ hashFiles('requirements.txt', 'requirements-dev.txt', 'pyproject.toml') }}
-          restore-keys: |
-            uv-${{ runner.os }}-
       - name: Install dependencies
         if: needs.changes.outputs.code != 'false'
         run: |
